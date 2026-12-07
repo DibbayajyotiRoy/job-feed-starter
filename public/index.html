@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="motion-safe:scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Fresh jobs for freshers: 0–1 year roles across India, newest first.">
+<title>Fresher Jobs</title>
+<!-- ponytail: Tailwind Play CDN compiles in the browser; switch to the Tailwind CLI build if first paint matters -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script>
+  // before first paint: saved choice, else system
+  document.documentElement.classList.toggle("dark", (localStorage.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark");
+</script>
+<style type="text/tailwindcss">
+  @custom-variant dark (&:where(.dark, .dark *));
+  :root { color-scheme: light; } .dark { color-scheme: dark; }
+  @theme { --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; }
+  .chip { @apply flex shrink-0 flex-col items-center gap-1 border-b-2 border-transparent px-3 pt-1 max-sm:in-data-searching:[&_svg]:hidden pb-2 text-xs font-medium whitespace-nowrap text-neutral-500 transition hover:border-neutral-300 hover:text-neutral-900 active:scale-95 dark:text-neutral-400 dark:hover:border-neutral-700 dark:hover:text-white; }
+  .chip[aria-pressed="true"] { @apply border-neutral-900 text-neutral-900 dark:border-white dark:text-white; }
+</style>
+</head>
+<body class="min-h-dvh bg-white font-sans text-neutral-900 antialiased selection:bg-rose-600 selection:text-white dark:bg-neutral-950 dark:text-neutral-100">
+
+<header class="sticky top-0 z-10 border-b border-neutral-200/70 bg-white/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-neutral-800/70 dark:bg-neutral-950/80">
+  <div class="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+    <div class="flex items-baseline justify-between max-sm:in-data-searching:hidden">
+      <h1 class="text-2xl font-semibold tracking-tight">Fresher Jobs</h1>
+      <div class="flex items-center gap-3 self-center">
+        <p id="count" class="text-sm tabular-nums text-neutral-500" aria-live="polite"></p>
+        <button id="theme" type="button" aria-label="Toggle dark theme" class="grid size-10 place-items-center rounded-full border border-neutral-200 transition hover:bg-neutral-100 active:scale-90 dark:border-neutral-800 dark:hover:bg-neutral-900">
+          <svg class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="relative z-20 mt-3 h-[50px]">
+      <div id="box" class="group absolute inset-x-0 top-0 overflow-hidden rounded-[25px] border border-neutral-200 bg-white shadow-[0_2px_12px_rgba(0,0,0,.08)] transition-shadow focus-within:shadow-[0_8px_30px_rgba(0,0,0,.16)] dark:border-neutral-800 dark:bg-neutral-900">
+    <label class="flex items-center gap-3 px-5 py-3">
+      <svg class="size-5 shrink-0 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr-only">Search roles or companies</span>
+      <span class="relative min-w-0 flex-1">
+        <input id="q" type="search" role="combobox" aria-controls="suggest" aria-expanded="false" aria-autocomplete="list" enterkeyhint="search" autocomplete="off" placeholder=" "
+               class="peer w-full bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden">
+        <span class="pointer-events-none absolute inset-0 hidden overflow-hidden text-neutral-400 peer-placeholder-shown:block" aria-hidden="true"><span id="hint" class="block truncate">Search roles or companies</span></span>
+      </span>
+    </label>
+        <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-data-open:grid-rows-[1fr] motion-reduce:transition-none">
+          <div class="min-h-0 overflow-hidden">
+            <ul id="suggest" role="listbox" aria-label="Suggestions" class="mx-3 border-t border-neutral-200 py-2 dark:border-neutral-800"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav id="cities" aria-label="Filter by city" class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6"></nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+  <ul id="list" class="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- skeletons until data arrives -->
+    <li class="h-36 animate-pulse rounded-2xl bg-neutral-100 dark:bg-neutral-900"></li>
+    <li class="h-36 animate-pulse rounded-2xl bg-neutral-100 dark:bg-neutral-900"></li>
+    <li class="h-36 animate-pulse rounded-2xl bg-neutral-100 dark:bg-neutral-900"></li>
+  </ul>
+  <div id="empty" hidden class="py-24 text-center">
+    <p class="text-lg font-medium">No matches</p>
+    <p class="mt-1 text-neutral-500">Try another city or a shorter search.</p>
+    <button id="reset" class="mt-6 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white active:scale-95 dark:bg-white dark:text-neutral-900">Clear filters</button>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const ago = d => rtf.format(Math.round((new Date(d + "T00:00") - new Date().setHours(0,0,0,0)) / 864e5), "day");
+const hue = s => [...s].reduce((h, c) => h + c.charCodeAt(0), 0) % 360;
+// 24x24 line drawings of a landmark per city
+const ICONS = {
+  "": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18",
+  Bengaluru: "M2 21h20M4 21v-8h16v8M3 13h18M8 13v-3h8v3M9 10a3 3 0 0 1 6 0M12 7V3M7 21v-5M10 21v-5M14 21v-5M17 21v-5", // Vidhana Soudha
+  Gurugram: "M2 21h20M4 21V9l5-2v14M9 21V3l6 3v15M15 21v-9h5v9M12 9v1M12 13v1M12 17v1", // Cyber City towers
+  Hyderabad: "M2 21h20M6 21V9h12v12M9 21v-5a3 3 0 0 1 6 0v5M6 12h12M4 21V6a1 1 0 0 1 2 0v3M18 9V6a1 1 0 0 1 2 0v15M5 5V3M19 5V3M10 9a2 2 0 0 1 4 0", // Charminar
+  Mumbai: "M2 21h20M3 21V8h4v13M17 21V8h4v13M7 10h10M8 21v-5c0-3 2-4 4-5 2 1 4 2 4 5v5M3 8a2 2 0 0 1 4 0M17 8a2 2 0 0 1 4 0M10 10a2 2 0 0 1 4 0", // Gateway of India
+  "New Delhi": "M2 21h20M6 21V8h12v13M9 21v-7a3 3 0 0 1 6 0v7M5 8h14M7 8V5h10v3M10 5V3h4v2", // India Gate
+  Pune: "M2 21h20M3 21V9h5v12M16 21V9h5v12M3 9V7h1.5v2M6.500 9V7H8v2M16 9V7h1.500v2M19.500 9V7H21v2M8 11h8M10 21v-5a2 2 0 0 1 4 0v5M10 11V8h4v3", // Shaniwar Wada
+  Remote: "M3 11l9-8 9 8M5 9.500V21h14V9.500M8 17h8M9 17v-4h6v4", // work from home
+};
+const icon = (c, size) => `<svg class="${size} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[c] || ICONS[""]}"/></svg>`;
+const params = new URLSearchParams(location.search);
+let jobs = [], city = params.get("city") || "";
+$("q").value = params.get("q") || "";
+
+const card = j => `
+  <li><a href="${esc(j.url)}" target="_blank" rel="noopener"
+     class="group flex h-full flex-col rounded-2xl border border-neutral-200 p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,0,0,.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 active:scale-[.98] motion-reduce:transform-none dark:border-neutral-800 dark:hover:bg-neutral-900">
+    <div class="flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl text-sm font-semibold text-white" style="background:hsl(${hue(j.company)} 55% 45%)" aria-hidden="true">${esc(j.company[0])}</span>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-medium text-neutral-600 dark:text-neutral-400">${esc(j.company)}</p>
+        <p class="text-xs text-neutral-500">${ago(j.posted_on)}</p>
+      </div>
+    </div>
+    <h2 class="mt-4 text-[17px] font-semibold leading-snug text-balance">${esc(j.title)}</h2>
+    <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-sm">
+      <span class="flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400">${icon(j.city, "size-5")}${esc(j.city)} · ${esc(j.experience)}</span>
+      <span class="shrink-0 font-medium text-rose-600 transition group-hover:translate-x-0.5 dark:text-rose-400" aria-hidden="true">Apply →</span>
+    </div>
+  </a></li>`;
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const hits = jobs.filter(j => (!city || j.city === city) && (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)));
+  $("list").innerHTML = hits.map(card).join("");
+  document.body.toggleAttribute("data-searching", !!q);
+  $("empty").hidden = hits.length > 0;
+  $("count").textContent = `${hits.length} role${hits.length === 1 ? "" : "s"}`;
+  document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.city === city));
+  const p = new URLSearchParams({ ...(city && { city }), ...(q && { q }) });
+  history.replaceState(null, "", p.size ? `?${p}` : location.pathname);
+}
+
+$("cities").onclick = e => { const b = e.target.closest(".chip"); if (b) { city = b.dataset.city; render(); } };
+let active = -1;
+const open = on => { $("box").toggleAttribute("data-open", on); $("q").setAttribute("aria-expanded", on); if (!on) $("q").removeAttribute("aria-activedescendant"); };
+function suggest() {
+  const q = $("q").value.trim().toLowerCase();
+  const pool = jobs.filter(j => !city || j.city === city);
+  // titles and companies containing q, word-start matches first
+  const hits = [...new Set([...pool.map(j => j.title), ...pool.map(j => j.company)])]
+    .filter(t => q && t.toLowerCase().includes(q) && t.toLowerCase() !== q)
+    .sort((a, b) => (` ${b}`.toLowerCase().includes(` ${q}`)) - (` ${a}`.toLowerCase().includes(` ${q}`)) || a.localeCompare(b))
+    .slice(0, 5);
+  active = -1;
+  if (hits.length) $("suggest").innerHTML = hits.map((t, i) => `<li id="s${i}" role="option" aria-selected="false" data-value="${esc(t)}" class="cursor-pointer truncate rounded-xl px-3 py-2.5 text-[15px] hover:bg-neutral-100 aria-selected:bg-neutral-100 dark:hover:bg-neutral-800 dark:aria-selected:bg-neutral-800">${esc(t)}</li>`).join("");
+  open(hits.length > 0);
+}
+function pick(value) {
+  $("q").value = value;
+  open(false);
+  $("q").blur();
+  search();
+}
+$("suggest").onpointerdown = e => e.preventDefault(); // keep focus so the tap lands
+$("suggest").onclick = e => { const li = e.target.closest("li"); if (li) pick(li.dataset.value); };
+$("q").onblur = () => open(false);
+$("q").onfocus = () => suggest();
+
+let release;
+function search() {
+  // hold the list height so a shorter result set can't make the page jump mid-scroll
+  const list = $("list");
+  list.style.minHeight = `${list.offsetHeight}px`;
+  render();
+  scrollTo(0, 0); // glides (CSS scroll-behavior); first match sits right under the header
+  clearTimeout(release);
+  release = setTimeout(() => list.style.minHeight = "", 1000);
+}
+$("q").oninput = () => { search(); suggest(); };
+$("q").onkeydown = e => {
+  const items = [...$("suggest").children], isOpen = $("box").hasAttribute("data-open");
+  if (isOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault();
+    active = (active + (e.key === "ArrowDown" ? 1 : active < 0 ? 0 : -1) + items.length) % items.length;
+    items.forEach((li, i) => li.setAttribute("aria-selected", i === active));
+    e.target.setAttribute("aria-activedescendant", `s${active}`);
+  } else if (e.key === "Escape" && isOpen) { e.preventDefault(); open(false); }
+  else if (e.key === "Enter") isOpen && active >= 0 ? pick(items[active].dataset.value) : e.target.blur(); // blur closes the phone keyboard
+};
+
+const HINTS = ["Search roles or companies", "Try “Data Analyst”", "Try “Frontend Developer”", "Try “Intern”", "Try “Acme Labs”"];
+let hint = 0;
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(async () => {
+  if ($("q").value || document.hidden) return;
+  const el = $("hint"), opt = { duration: 300, easing: "ease-in-out", fill: "forwards" };
+  await el.animate({ transform: ["none", "translateY(-100%)"], opacity: [1, 0] }, opt).finished; // old goes up
+  el.textContent = HINTS[++hint % HINTS.length];
+  el.animate({ transform: ["translateY(100%)", "none"], opacity: [0, 1] }, opt); // new comes from below
+}, 2500);
+$("theme").onclick = () => { localStorage.theme = document.documentElement.classList.toggle("dark") ? "dark" : "light"; };
+$("reset").onclick = () => { city = ""; $("q").value = ""; render(); };
+
+
+fetch("/jobs").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(data => {
+  jobs = data;
+  const cities = [...new Set(jobs.map(j => j.city))].sort();
+  $("cities").innerHTML = ["", ...cities].map(c => `<button class="chip" data-city="${esc(c)}">${icon(c, "size-7")}${esc(c || "All cities")}</button>`).join("");
+  render();
+}).catch(() => { $("list").innerHTML = `<li class="col-span-full py-24 text-center text-neutral-500">Couldn't load jobs. Refresh to try again.</li>`; });
+</script>
+</body>
+</html>

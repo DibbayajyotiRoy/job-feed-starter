@@ -1,0 +1,12 @@
+name = "fresher-jobs"
+main = ".cf/worker.py"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["python_workers", "disable_python_external_sdk"]
+rules = [{ type = "Data", globs = ["data/*.json"] }]
+
+# bundle from a clean dir so .venv/tests aren't uploaded
+[build]
+command = "rm -rf .cf && mkdir .cf && cp -r worker.py jobfeed data .cf/ && rm -rf .cf/jobfeed/__pycache__"
+
+[assets]
+directory = "public"
