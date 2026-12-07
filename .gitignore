@@ -5,4 +5,3 @@ __pycache__/
 .wrangler/
 .vercel/
 .env*
-PROMPTS.md
